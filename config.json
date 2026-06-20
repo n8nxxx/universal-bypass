@@ -1,4 +1,6 @@
 {
   "proxy": "",
+  "proxy_user": "",
+  "proxy_pass": "",
   "languages": "en-US,en"
 }

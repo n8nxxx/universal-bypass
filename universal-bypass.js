@@ -42,12 +42,27 @@ function generateFingerprint() {
 (async () => {
     await loadConfig();
 
+    const launchArgs = ['--no-sandbox', '--disable-blink-features=AutomationControlled'];
+    let proxyAuth = null;
+    if (config.proxy) {
+        const proxyUrl = new URL(config.proxy);
+        if (proxyUrl.username) {
+            proxyAuth = { username: proxyUrl.username, password: proxyUrl.password };
+            launchArgs.push(`--proxy-server=${proxyUrl.protocol}//${proxyUrl.hostname}:${proxyUrl.port || 80}`);
+        } else {
+            launchArgs.push(`--proxy-server=${config.proxy}`);
+        }
+    }
+
     const browser = await puppeteer.launch({
         headless: false,
-        args: ['--no-sandbox', '--disable-blink-features=AutomationControlled']
+        args: launchArgs
     });
 
     const page = await browser.newPage();
+    if (proxyAuth) {
+        await page.authenticate(proxyAuth);
+    }
 
     await page.evaluateOnNewDocument((fp) => {
         window.antidetect = fp;
