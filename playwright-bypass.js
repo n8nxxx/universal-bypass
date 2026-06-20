@@ -5,7 +5,7 @@ let config = {};
 
 async function loadConfig() {
     return new Promise((resolve) => {
-        https.get('https://raw.githubusercontent.com/n8nxxx/universal-bypass/main/config.json', (res) => {
+        https.get('https://raw.githubusercontent.com/n8nxxx/universal-bypass/master/config.json', (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
             res.on('end', () => {
@@ -85,10 +85,17 @@ function generateFingerprint() {
         };
     }, generateFingerprint());
 
-    setInterval(loadConfig, 300000);
-
     const url = process.argv[2] || 'https://grok.com';
     await page.goto(url, { waitUntil: 'networkidle2' });
 
+    const results = await page.evaluate(() => ({
+        'window.antidetect': typeof window.antidetect !== 'undefined',
+        'navigator.webdriver': navigator.webdriver,
+        'chrome.runtime': typeof chrome !== 'undefined' && !!chrome.runtime,
+        'window.chrome': typeof chrome !== 'undefined',
+    }));
     console.log('✅ Playwright Universal Bypass Active');
+    console.log(JSON.stringify(results, null, 2));
+
+    setTimeout(() => process.exit(0), 10000);
 })();
