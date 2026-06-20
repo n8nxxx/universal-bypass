@@ -8,7 +8,7 @@ let config = {};
 
 async function loadConfig() {
     return new Promise((resolve) => {
-        https.get('https://raw.githubusercontent.com/anomalyco/universal-bypass/main/config.json', (res) => {
+        https.get('https://raw.githubusercontent.com/n8nxxx/universal-bypass/main/config.json', (res) => {
             let data = '';
             res.on('data', chunk => data += chunk);
             res.on('end', () => {
